@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emergency Triage System - Multi-Case Evaluation</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="app-header">
+        <h1>Emergency Triage System</h1>
+        <p>Multi-Case Evaluation with Real-Time Sensor Integration</p>
+    </header>
+
+    <main class="container">
+        <!-- Patient Entry Form -->
+        <section class="panel">
+            <h2>New Patient Entry</h2>
+            <form id="patient-form">
+                <div class="form-section">
+                    <h3>Patient Information</h3>
+                    <div class="grid grid-3">
+                        <label>
+                            Name <span class="required">*</span>
+                            <input name="name" type="text" placeholder="Patient name" required />
+                        </label>
+                        <label>
+                            Age
+                            <input name="age" type="number" min="0" max="120" placeholder="Years" />
+                        </label>
+                        <label>
+                            Patient ID
+                            <input name="patientId" type="text" placeholder="Optional ID" />
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>Vital Signs</h3>
+                    <div class="grid grid-3">
+                        <label>
+                            Heart Rate (HR) - bpm
+                            <input name="hr" type="number" step="1" placeholder="60-100" />
+                        </label>
+                        <label>
+                            Systolic BP (SBP) - mmHg
+                            <input name="sbp" type="number" step="1" placeholder="100-140" />
+                        </label>
+                        <label>
+                            Diastolic BP (DBP) - mmHg
+                            <input name="dbp" type="number" step="1" placeholder="60-90" />
+                        </label>
+                        <label>
+                            Respiratory Rate (RR) - breaths/min
+                            <input name="rr" type="number" step="1" placeholder="12-20" />
+                        </label>
+                        <label>
+                            SpO₂ - %
+                            <input name="spo2" type="number" step="1" min="0" max="100" placeholder=">95%" />
+                        </label>
+                        <label>
+                            Body Temperature - °C
+                            <input name="temp" type="number" step="0.1" placeholder="36-37.5" />
+                        </label>
+                        <label>
+                            GCS (Glasgow Coma Scale) - 3-15
+                            <input name="gcs" type="number" min="3" max="15" step="1" placeholder="15" />
+                        </label>
+                        <label>
+                            Blood Sugar - mg/dL
+                            <input name="bloodSugar" type="number" step="1" placeholder="70-100" />
+                        </label>
+                        <label>
+                            ECG Status
+                            <select name="ecg">
+                                <option value="">Normal/Unspecified</option>
+                                <option value="normal">Normal Sinus Rhythm</option>
+                                <option value="sinus_tachy">Sinus Tachycardia</option>
+                                <option value="sinus_brady">Sinus Bradycardia</option>
+                                <option value="afib">Atrial Fibrillation</option>
+                                <option value="stemi">STEMI Suspected</option>
+                                <option value="vtach">Ventricular Tachycardia</option>
+                                <option value="vfib">Ventricular Fibrillation</option>
+                                <option value="sinus_tachy_broad_ve">Sinus Tachy + Broad-Complex VE</option>
+                            </select>
+                        </label>
+                        <label>
+                            Movement/Fall Detection
+                            <select name="movement">
+                                <option value="normal">Normal Movement</option>
+                                <option value="limited">Limited Movement</option>
+                                <option value="fall_detected">Fall Detected</option>
+                                <option value="no_movement">No Movement</option>
+                            </select>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>Additional Clinical Information</h3>
+                    <div class="grid grid-2">
+                        <label>
+                            Chest Pain?
+                            <select name="chestPain">
+                                <option value="no">No</option>
+                                <option value="yes">Yes</option>
+                            </select>
+                        </label>
+                        <label>
+                            Pale/Sweaty (Clammy)?
+                            <select name="clammy">
+                                <option value="no">No</option>
+                                <option value="yes">Yes</option>
+                            </select>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <button type="submit" class="btn-primary">Add Patient</button>
+                    <button type="button" id="reset-form" class="btn-secondary">Reset Form</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Real-Time Sensor Input -->
+        <section class="panel">
+            <h2>Real-Time Sensor Input</h2>
+            <div class="sensor-controls">
+                <div class="grid grid-2">
+                    <div>
+                        <h3>Bluetooth Sensor</h3>
+                        <div class="sensor-status">
+                            <span id="bt-status" class="status-badge disconnected">Disconnected</span>
+                        </div>
+                        <div class="actions">
+                            <button id="bt-connect" type="button" class="btn-primary">Connect Bluetooth</button>
+                            <button id="bt-disconnect" type="button" class="btn-secondary" disabled>Disconnect</button>
+                        </div>
+                        <div id="bt-devices" class="device-list"></div>
+                    </div>
+                    <div>
+                        <h3>WebSocket Sensor</h3>
+                        <div class="sensor-status">
+                            <span id="ws-status" class="status-badge disconnected">Disconnected</span>
+                        </div>
+                        <div class="actions">
+                            <input type="text" id="ws-url" placeholder="ws://localhost:8080" value="ws://localhost:8080" />
+                            <button id="ws-connect" type="button" class="btn-primary">Connect WebSocket</button>
+                            <button id="ws-disconnect" type="button" class="btn-secondary" disabled>Disconnect</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="sensor-data-preview">
+                    <h3>Live Sensor Data</h3>
+                    <pre id="sensor-data-display">No data received yet...</pre>
+                    <div class="actions">
+                        <button id="apply-sensor-data" type="button" class="btn-primary" disabled>Apply to Current Patient Form</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Patient List -->
+        <section class="panel">
+            <div class="list-header">
+                <h2>Patients (Sorted by Priority)</h2>
+                <div class="actions">
+                    <button id="download-csv" type="button" class="btn-secondary">Download CSV</button>
+                    <button id="download-json" type="button" class="btn-secondary">Download JSON</button>
+                    <button id="print-report" type="button" class="btn-secondary">Print Report</button>
+                    <button id="clear-list" type="button" class="btn-danger">Clear All</button>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table id="patients-table">
+                    <thead>
+                        <tr>
+                            <th>Priority</th>
+                            <th>Name</th>
+                            <th>Age</th>
+                            <th>Final Severity</th>
+                            <th>TSI</th>
+                            <th>Survival %</th>
+                            <th>Case Type</th>
+                            <th>Key Vitals</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="patients-tbody">
+                        <tr>
+                            <td colspan="9" class="empty-state">No patients added yet. Add a patient using the form above.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Patient Detail Modal -->
+        <div id="patient-detail-modal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <h2>Patient Details</h2>
+                <div id="patient-detail-content"></div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="app-footer">
+        <small>For educational/demonstration purposes. Use validated medical tools and clinical judgment in practice.</small>
+    </footer>
+
+    <script src="triage-calculator.js"></script>
+    <script src="sensor-handler.js"></script>
+    <script src="patient-manager.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
